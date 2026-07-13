@@ -22,3 +22,14 @@ class SQLAlchemyUserRepository(UserRepository):
     def get_users(self):
         users = self.db.query(User).all()
         return users
+    
+    def get_by_id(self, id):
+        user = self.db.query(User).filter(User.id == id).first()
+        return user
+    
+    def act_user(self, user):
+        self.db.commit()
+        self.db.refresh(user)
+        
+    
+                

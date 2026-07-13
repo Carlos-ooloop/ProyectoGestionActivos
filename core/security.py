@@ -55,6 +55,8 @@ def token_auth(token):
             raise InvalidCredentials()
     except JWTError:
             raise InvalidCredentials()
-    return username    
+    return username  
+
+  
     
    

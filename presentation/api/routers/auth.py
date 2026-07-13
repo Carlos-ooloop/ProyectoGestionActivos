@@ -56,5 +56,8 @@ def me(user:User = Depends(auth_user), db:Session = Depends(get_db)):
         raise HTTPException(status_code=404, detail="USER NOT FOUND") 
     return user
 
-
+def admin_required(user:User = Depends(auth_user), db:Session = Depends(get_db)):
+    if user.role != "admin":
+        raise HTTPException(status_code=403, detail="You must be admin to get access to this resources")
+    return user
 

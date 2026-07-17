@@ -9,8 +9,8 @@ class CreateUserCase:
         existing_user = self.repository.get_by_email(email)
         if existing_user:
             raise UserAlreadyExists()
-        hashed_password = hash_password(password)
-        return self.repository.create(username=username,email=email, password=hashed_password)  
+        hashed_password_user = hash_password(password)
+        return self.repository.create(username=username,email=email, hashed_password=hashed_password_user)  
     
     
 class GetAllUserCase:
@@ -24,7 +24,7 @@ class GetAllUserCase:
 class ActUserCase:
     def __init__(self,repository):
         self.repository = repository
-    def execute(self,username:str, email:str, password:str,id:int):
+    def execute(self,username:str | None, email:str|None, password:str|None,id:int):
         existing_user = self.repository.get_by_id(id)
         if not existing_user:
                UserNotFound()
@@ -49,6 +49,35 @@ class DeleteUserCase:
             ValueError()   
         user.is_active = False
         user.deleted_at = datetime.utcnow() 
+        self.repository.act_user(user)
         return user   
     
+class MakeAdminCase:
+    def __init__(self,repository):
+        self.repository = repository    
     
+    def execute(self,id):
+        existing_user = self.repository.get_by_id(id)
+        if not existing_user:
+            UserNotFound()
+        if existing_user.role == "admin":
+            ValueError()     
+        existing_user.role = "admin"
+        self.repository.act_user(existing_user)
+        
+        return existing_user   
+    
+class RemoveAdminCase:
+     def __init__(self,repository):
+        self.repository = repository    
+    
+     def execute(self,id):
+        existing_user = self.repository.get_by_id(id)
+        if not existing_user:
+            UserNotFound()
+        if existing_user.role != "admin":
+            ValueError()     
+        existing_user.role = "Employee"
+        self.repository.act_user(existing_user)
+        
+        return existing_user            

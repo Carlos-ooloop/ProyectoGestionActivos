@@ -5,7 +5,7 @@ from passlib.context import CryptContext
 from core.database import SessionLocal, get_db
 from core.config import settings
 from sqlalchemy.orm import Session
-from datetime import datetime,timedelta
+from datetime import datetime,timedelta,timezone
 from infrastructure.data.models.user import User
 from domain.exceptions.user import InvalidCredentials,InvalidPassword,NoPermission,UserNotFound
 
@@ -23,18 +23,18 @@ def verify_password(normal_password:str, hashed_password:str):
 
 def create_access_token(data:dict):
     crypt = data.copy()
-    expiracion = datetime.utcnow() + timedelta(minutes=settings.access_token_expire_minutes)
+    expiracion = datetime.now(timezone.utc) + timedelta(minutes=settings.access_token_expire_minutes)
     crypt.update({"exp":expiracion})
     return jwt.encode(crypt, settings.jwt_secret_key, settings.jwt_algorithm)
 
 def create_refresh_token(data:dict):
     crypt = data.copy()
-    expiracion = datetime.utcnow() + timedelta(days=7)
+    expiracion = datetime.now(timezone.utc) + timedelta(days=7)
     crypt.update({"exp":expiracion})
     return jwt.encode(crypt, settings.jwt_secret_key, settings.jwt_algorithm)
 
 def crypt_tokens(acces_token, refresh_token):
-    return {"ACCESS_TOKEN": jwt.encode(acces_token,settings.jwt_secret_key,settings.jwt_algorithm), "REFRESH_TOKEN":jwt.encode(refresh_token,settings.jwt_secret_key,settings.jwt_algorithm),"TOKEN_TYPE":"BEARER" }
+    return {"ACCESS_TOKEN": acces_token, "REFRESH_TOKEN":refresh_token,"TOKEN_TYPE":"BEARER" }
 
 def form_login(form, db):
     user = db.query(User).filter(User.username  == form.username).first()

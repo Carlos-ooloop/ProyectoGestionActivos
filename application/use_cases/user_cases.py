@@ -1,6 +1,6 @@
 from core.security import hash_password
 from domain.exceptions.user import UserAlreadyExists,UserNotFound
-from datetime import datetime
+from datetime import datetime,timezone
 
 class CreateUserCase:
     def __init__(self,repository):
@@ -27,7 +27,7 @@ class ActUserCase:
     def execute(self,username:str | None, email:str|None, password:str|None,id:int):
         existing_user = self.repository.get_by_id(id)
         if not existing_user:
-               UserNotFound()
+             raise  UserNotFound()
         if username is not None:
             existing_user.username = username
         if email is not None:
@@ -44,11 +44,11 @@ class DeleteUserCase:
     def execute(self, id:int):
         user = self.repository.get_by_id(id)
         if not user:
-            UserNotFound()
+           raise UserNotFound()
         if user.is_active == False:
-            ValueError()   
+           raise ValueError()   
         user.is_active = False
-        user.deleted_at = datetime.utcnow() 
+        user.deleted_at = datetime.now(timezone.utc) 
         self.repository.act_user(user)
         return user   
     
@@ -59,9 +59,9 @@ class MakeAdminCase:
     def execute(self,id):
         existing_user = self.repository.get_by_id(id)
         if not existing_user:
-            UserNotFound()
+           raise UserNotFound()
         if existing_user.role == "admin":
-            ValueError()     
+            raise ValueError()     
         existing_user.role = "admin"
         self.repository.act_user(existing_user)
         
@@ -74,9 +74,9 @@ class RemoveAdminCase:
      def execute(self,id):
         existing_user = self.repository.get_by_id(id)
         if not existing_user:
-            UserNotFound()
+           raise UserNotFound()
         if existing_user.role != "admin":
-            ValueError()     
+           raise ValueError()     
         existing_user.role = "Employee"
         self.repository.act_user(existing_user)
         

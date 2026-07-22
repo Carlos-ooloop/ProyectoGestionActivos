@@ -39,9 +39,9 @@ def crypt_tokens(acces_token, refresh_token):
 def form_login(form, db):
     user = db.query(User).filter(User.username  == form.username).first()
     if not user:
-        UserNotFound()
+       raise UserNotFound()
     if not context.verify(form.password, user.password):
-        InvalidPassword()
+        raise InvalidPassword()
     access_token=create_access_token({"sub":user.username,"role":user.role})
     refresh_token = create_refresh_token({"sub":user.username,"role":user.role})
     return {"ACCESS_TOKEN": jwt.encode(access_token), "REFRESH_TOKEN":jwt.encode(refresh_token),"TOKEN_TYPE":"BEARER"}

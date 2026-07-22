@@ -74,7 +74,7 @@ def make_admin(id:int, user:User = Depends(admin_required), db:Session = Depends
 def remove_admin(id:int, user:User = Depends(admin_required), db:Session = Depends(get_db)):
     
     repository = SQLAlchemyUserRepository(db)
-    make_admin_case = MakeAdminCase(repository)
+    make_admin_case = RemoveAdminCase(repository)
     try:
      user_act = make_admin_case.execute(id)
     except UserNotFound:

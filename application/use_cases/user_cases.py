@@ -10,7 +10,7 @@ class CreateUserCase:
         if existing_user:
             raise UserAlreadyExists()
         hashed_password_user = hash_password(password)
-        return self.repository.create(username=username,email=email, hashed_password=hashed_password_user)  
+        return self.repository.create(username=username,email=email, password=hashed_password_user)  
     
     
 class GetAllUserCase:

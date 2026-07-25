@@ -8,8 +8,8 @@ class SQLAlchemyUserRepository(UserRepository):
     def get_by_email(self, email):
         return (self.db.query(User).filter(User.email == email).first())
     
-    def create(self,username,email,hashed_password):
-        user = User(username=username,email = email, password=hashed_password )
+    def create(self,username,email,password):
+        user = User(username=username,email = email, password=password)
         self.db.add(user)
         self.db.commit()
         self.db.refresh(user)

@@ -46,7 +46,7 @@ def test_act_existing_user():
        "email":"carlostest@gmail.com", 
        "password": "1234"})
    
-   user_id = response.json()["id"]
+   user_id = int(response.json()["id"])
    response = client.put(f"/users/{user_id}",headers={"Authorization":f"Bearer {token}"}, json={
        "username": "carlosa1234"}) 
    assert response.status_code == 200
@@ -89,7 +89,7 @@ def test_make_admin_existing_user():
        "email":"carlosadmin@gmail.com", 
        "password": "1234"})
    
-   user_id = response.json()["id"]
+   user_id = int(response.json()["id"])
    response = client.patch(f"/users/make-admin/{user_id}",headers={"Authorization":f"Bearer {token}"}) 
    assert response.status_code == 200   
    

@@ -7,15 +7,13 @@ class AssetEntity:
         name : str
         description : str
         serial_number : str
-        asset_type : str
-        purchase_date : datetime
-        status : str
-        assigned_to : int
-        location : str
-        brand : str
+        asset_type : int
+        location : int
         purchase_price : float
         model_id : int
-        asset_code : str
+        assigned_to : Optional[int] = None
+        status : Optional[int] = None 
+        asset_code : Optional[str] = None
         id : Optional[int] = None
         deleted_at : Optional[datetime] = None
         
@@ -23,12 +21,12 @@ class AssetEntity:
 class AssetEntityUpdate:        
         name : Optional[str] = None
         description : Optional[str] = None
-        asset_type : Optional[str] = None
+        asset_type : Optional[int] = None
         purchase_date : Optional[datetime] = None
-        status : Optional[str] = None
+        status : Optional[int] = None
         assigned_to : Optional[int] = None
-        location : Optional[str] = None
-        brand : Optional[str] = None
+        location : Optional[int] = None
         purchase_price : Optional[float] = None
-        model_id : Optional[str] = None
-        deleted_at : Optional[datetime] = None
+        model_id : Optional[int] = None
+        serial_number : Optional[str] = None
+    

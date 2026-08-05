@@ -1,4 +1,4 @@
-from infrastructure.data.models.assets.asset import Asset
+from infrastructure.data.models.assets.asset import Asset,Asset_Brand,Asset_Location,Asset_Model,Asset_Status,Asset_type
 from dataclasses import asdict
 from domain.entities.asset import AssetEntity,AssetEntityUpdate
 
@@ -37,3 +37,20 @@ class SQLAlchemyAssetRepository:
     def get_all(self):
         assets = self.db.query(Asset).all()    
         return assets
+    
+    def asset_exists_location(self, location_id:int):
+        
+        asset = self.db.query(Asset_Location).filter(Asset_Location.id == location_id).first()
+        return asset
+    def asset_exists_asset_type(self, assettype_id : int):
+        
+        asset = self.db.query(Asset_type).filter(Asset_type.id == assettype_id).first()
+        return asset
+    def asset_exists_model(self, assetmodel_id:int):
+        
+        asset = self.db.query(Asset_Model).filter(Asset_Model.id == assetmodel_id).first()
+        return asset
+    def asset_exists_status(self, asset_status_id:int):
+        
+        asset = self.db.query(Asset_Status).filter(Asset_Status.id == asset_status_id).first()
+        return asset

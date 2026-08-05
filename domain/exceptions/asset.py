@@ -10,3 +10,15 @@ class AssetInactive(Exception):
     pass
 class AssetAlreadyActive(Exception):
     pass
+
+class AssetModelNotFound(Exception):
+    pass
+
+class AssetLocationNotFound(Exception):
+    pass
+
+class AssetStatusNotFound(Exception):
+    pass
+
+class AssetTypeNotFound(Exception):
+    pass

@@ -1,6 +1,6 @@
 from domain.entities.asset import AssetEntity
 from dataclasses import replace
-from infrastructure.data.models.assets.asset import Asset,Asset_Brand,Asset_Location,Asset_Model,Asset_Status,Asset_type
+from infrastructure.data.models.asset import Asset,Asset_Brand,Asset_Location,Asset_Model,Asset_Status,Asset_type
 
 class FakeAssetRepository:
     def __init__(self):
@@ -10,6 +10,7 @@ class FakeAssetRepository:
         self.models = [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30]
         self.status = [1,2,3,4,5]
         self.types =  [1,2,3,4,5,6,7,8,9,10]
+        self.users_ids = [1,2,3,4,5]
         
     def create(self,new_asset:AssetEntity):
         asset = replace(new_asset, id = self.next_id)
@@ -60,3 +61,10 @@ class FakeAssetRepository:
             if status == asset_status_id:
                  return True
         return None 
+    def user_get_by_id(self,user_id:int):
+        
+        for user in self.users_ids:
+            if user_id == user:
+                return True
+        return None    
+        

@@ -1,4 +1,5 @@
-from infrastructure.data.models.assets.asset import Asset,Asset_Brand,Asset_Location,Asset_Model,Asset_Status,Asset_type
+from infrastructure.data.models.asset import Asset,Asset_Brand,Asset_Location,Asset_Model,Asset_Status,Asset_type
+from infrastructure.data.models.user import User
 from dataclasses import asdict
 from domain.entities.asset import AssetEntity,AssetEntityUpdate
 
@@ -54,3 +55,7 @@ class SQLAlchemyAssetRepository:
         
         asset = self.db.query(Asset_Status).filter(Asset_Status.id == asset_status_id).first()
         return asset
+    def user_get_by_id(self,user_id:int):
+        user = self.db.query(User).filter(User.id == user_id).first()
+        return user
+        

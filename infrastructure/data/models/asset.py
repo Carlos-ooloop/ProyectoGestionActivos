@@ -16,7 +16,7 @@ class Asset(Base):
     purchase_date = mapped_column(DateTime,default= lambda:datetime.now(timezone.utc))
     purchase_price = mapped_column(Float, nullable=False)
     status : Mapped[int] = mapped_column(ForeignKey("status.id"), nullable=False,default=1)
-    assigned_to : Mapped[int] = mapped_column(Integer,nullable=True)
+    assigned_to : Mapped[int] = mapped_column(Integer,ForeignKey("users.id"),nullable=True)
     location : Mapped[int] = mapped_column(ForeignKey("location.id"),nullable=False, default=14)
     model_id : Mapped[int] = mapped_column(Integer,ForeignKey("model.id"),nullable=False)
     deleted_at = mapped_column(DateTime, nullable=True)
@@ -54,7 +54,7 @@ class Asset_Model(Base):
     
     asset_rel = relationship("Asset", back_populates = "model_id_rel")
     brand_rel = relationship("Asset_Brand", back_populates ="model_rel")      
-    
+    inventory_rel = relationship("Inventory", back_populates="model_rel")
     
 class Asset_Location(Base):
     

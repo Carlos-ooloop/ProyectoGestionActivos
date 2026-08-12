@@ -1,5 +1,5 @@
 from core.database import SessionLocal
-from infrastructure.data.models.assets.asset import Asset_Location,Asset_Brand,Asset_Model,Asset_Status,Asset_type,Asset
+from infrastructure.data.models.asset import Asset_Location,Asset_Brand,Asset_Model,Asset_Status,Asset_type,Asset
 
 db = SessionLocal()
 

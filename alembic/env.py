@@ -1,5 +1,8 @@
 from logging.config import fileConfig
 from infrastructure.data.models.user import User
+from infrastructure.data.models.asset import Asset, Asset_type, Asset_Status, Asset_Model, Asset_Location, Asset_Brand
+from infrastructure.data.models.stock import Inventory
+from infrastructure.data.models.audit_log import AuditLog
 from core.database import Base
 from core.config import settings
 from core.database import engine

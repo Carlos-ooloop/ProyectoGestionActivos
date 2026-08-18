@@ -8,6 +8,9 @@ from sqlalchemy.orm import Session
 from core.database import get_db
 from infrastructure.data.models.user import User
 from presentation.api.schemas.user import UserResponseModel
+from domain.entities.audit_log import AuditLogEntity
+from infrastructure.repositories.audit_log_repository import SQLAlchemyAuditLogRepository
+from application.use_cases.audit_log_cases import CreateAuditLogCase
 
 
 
@@ -22,9 +25,32 @@ def log_user(form:OAuth2PasswordRequestForm = Depends(),db:Session=Depends(get_d
     try:
        log = log_case.execute(form)
     except UserNotFound:
+        audit_repo = SQLAlchemyAuditLogRepository(db)
+        log_audit = CreateAuditLogCase(audit_repo)
+        log_audit.execute(AuditLogEntity(
+            entity_type="user",
+            action="LOGIN_FAILED",
+            details=f"Login failed: user {form.username} not found"
+        ))
         raise HTTPException(status_code=404, detail="USER NOT FOUND")
     except InvalidPassword:
+        audit_repo = SQLAlchemyAuditLogRepository(db)
+        log_audit = CreateAuditLogCase(audit_repo)
+        log_audit.execute(AuditLogEntity(
+            entity_type="user",
+            action="LOGIN_FAILED",
+            details=f"Login failed: incorrect password for {form.username}"
+        ))
         raise HTTPException(status_code=401, detail="INCORRECT PASSWORD")
+    
+    audit_repo = SQLAlchemyAuditLogRepository(db)
+    log_audit = CreateAuditLogCase(audit_repo)
+    log_audit.execute(AuditLogEntity(
+        entity_type="user",
+        action="LOGIN_SUCCESS",
+        entity_id=log.get("user_id") if isinstance(log, dict) else None,
+        details=f"User {form.username} logged in successfully"
+    ))
     return log
 
 @router.post("/login/auth")
@@ -60,4 +86,3 @@ def admin_required(user:User = Depends(auth_user), db:Session = Depends(get_db))
     if user.role != "admin":
         raise HTTPException(status_code=403, detail="You must be admin to get access to this resources")
     return user
-

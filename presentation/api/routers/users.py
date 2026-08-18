@@ -8,6 +8,9 @@ from presentation.api.schemas.user import UserResponseModel, UserUpdate
 from infrastructure.data.models.user import User
 from presentation.api.routers.auth import auth_user, admin_required
 from domain.exceptions.user import UserNotFound,UserAlreadyExists
+from domain.entities.audit_log import AuditLogEntity
+from infrastructure.repositories.audit_log_repository import SQLAlchemyAuditLogRepository
+from application.use_cases.audit_log_cases import CreateAuditLogCase
 
 
 router = APIRouter(prefix="/users", tags=["Users"])
@@ -23,6 +26,15 @@ def create_user(new_user:UserCreate,db:Session = Depends(get_db)):
     except UserAlreadyExists:
         raise HTTPException(status_code=400, detail="USER ALREADY EXISTS")  
     
+    audit_repo = SQLAlchemyAuditLogRepository(db)
+    log_audit = CreateAuditLogCase(audit_repo)
+    log_audit.execute(AuditLogEntity(
+        entity_type="user",
+        action="CREATE",
+        entity_id=user.id,
+        details=f"User {user.username} created with role {user.role}"
+    ))
+
     return {"id":user.id,
             "username":user.username,
             "email": user.email}
@@ -43,6 +55,16 @@ def act_user(id:int, act_user: UserUpdate,auth:User = Depends(admin_required), d
     except UserNotFound:
       raise HTTPException(status_code=404, detail="USER NOT FOUND")
   
+    audit_repo = SQLAlchemyAuditLogRepository(db)
+    log_audit = CreateAuditLogCase(audit_repo)
+    log_audit.execute(AuditLogEntity(
+        entity_type="user",
+        action="UPDATE",
+        entity_id=user.id,
+        user_id=auth.id,
+        details=f"User {user.username} updated by {auth.username}"
+    ))
+
     return user
 
 @router.delete("/{id}")
@@ -50,12 +72,23 @@ def delete_user(id:int,user:User = Depends(admin_required), db:Session= Depends(
     repository = SQLAlchemyUserRepository(db)
     delete_case = DeleteUserCase(repository)
     try:
-     user = delete_case.execute(id)
+     user_deleted = delete_case.execute(id)
     except UserNotFound:
          raise HTTPException(status_code=404, detail="USER NOT FOUND")
     except ValueError:
          raise HTTPException(status_code=401, detail="USER IS ALREADY INACTIVE")
-    return f"User {user.username} successfully deleted"
+    
+    audit_repo = SQLAlchemyAuditLogRepository(db)
+    log_audit = CreateAuditLogCase(audit_repo)
+    log_audit.execute(AuditLogEntity(
+        entity_type="user",
+        action="DELETE",
+        entity_id=user_deleted.id,
+        user_id=user.id,
+        details=f"User {user_deleted.username} deactivated by {user.username}"
+    ))
+
+    return f"User {user_deleted.username} successfully deleted"
 
 @router.patch("/make-admin/{id}")
 def make_admin(id:int, user:User = Depends(admin_required), db:Session = Depends(get_db)):
@@ -68,6 +101,17 @@ def make_admin(id:int, user:User = Depends(admin_required), db:Session = Depends
           raise HTTPException(status_code=404, detail="USER NOT FOUND")
     except ValueError:
           raise HTTPException(status_code=400, detail="USER IS ALREADY AN ADMIN")
+    
+    audit_repo = SQLAlchemyAuditLogRepository(db)
+    log_audit = CreateAuditLogCase(audit_repo)
+    log_audit.execute(AuditLogEntity(
+        entity_type="user",
+        action="ADMIN_PROMOTED",
+        entity_id=user_act.id,
+        user_id=user.id,
+        details=f"User {user_act.username} promoted to admin by {user.username}"
+    ))
+
     return f"User {user_act.username}, now is admin, promoted by {user.username}"
 
 @router.patch("/remove-admin/{id}")
@@ -81,5 +125,15 @@ def remove_admin(id:int, user:User = Depends(admin_required), db:Session = Depen
           raise HTTPException(status_code=404, detail="USER NOT FOUND")
     except ValueError:  
           raise HTTPException(status_code=400, detail="USER IS NOT AN ADMIN")
+    
+    audit_repo = SQLAlchemyAuditLogRepository(db)
+    log_audit = CreateAuditLogCase(audit_repo)
+    log_audit.execute(AuditLogEntity(
+        entity_type="user",
+        action="ADMIN_REMOVED",
+        entity_id=user_act.id,
+        user_id=user.id,
+        details=f"User {user_act.username} removed from admin by {user.username}"
+    ))
 
     return f"User {user_act.username},is no longer admin, removed by {user.username}"

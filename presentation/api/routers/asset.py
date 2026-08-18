@@ -12,6 +12,9 @@ from application.services.asset_code_generator import AssetCodeGenerator
 from presentation.mappers.asset_mapper import asset_create_to_entity,asset_update_to_entity
 from domain.exceptions.user import UserNotFound
 from infrastructure.repositories.stock_repository import Inventory,InventoryEntity,SQLAlchemyInventoryRepository
+from domain.entities.audit_log import AuditLogEntity
+from infrastructure.repositories.audit_log_repository import SQLAlchemyAuditLogRepository
+from application.use_cases.audit_log_cases import CreateAuditLogCase
 
 router = APIRouter(prefix="/assets", tags=["Assets"])
 code = AssetCodeGenerator()
@@ -34,6 +37,17 @@ def register_asset(new_asset:AssetCreate, user:User = Depends(auth_user), db:Ses
         raise HTTPException(status_code=404, detail="Asset location not found, please check the catalogue of locations and verify the id")
     except AssetModelNotFound:
         raise HTTPException(status_code=404, detail="Asset model not found, please check the catalogue of models and verify the id")
+    
+    audit_repo = SQLAlchemyAuditLogRepository(db)
+    log_audit = CreateAuditLogCase(audit_repo)
+    log_audit.execute(AuditLogEntity(
+        entity_type="asset",
+        action="CREATE",
+        entity_id=asset.id,
+        user_id=user.id,
+        details=f"Asset {asset.asset_code} created: {asset.name}"
+    ))
+
     return asset
 
 
@@ -58,6 +72,16 @@ def patch_asset(id:int,patch_asset:AssetPatch, user : User = Depends(admin_requi
     except AssetAlreadyExists:
         raise HTTPException(status_code=400, detail="Asset Already Exists, check serial number")
     
+    audit_repo = SQLAlchemyAuditLogRepository(db)
+    log_audit = CreateAuditLogCase(audit_repo)
+    log_audit.execute(AuditLogEntity(
+        entity_type="asset",
+        action="UPDATE",
+        entity_id=asset.id,
+        user_id=user.id,
+        details=f"Asset {asset.asset_code} updated by {user.username}"
+    ))
+
     return asset    
  
 @router.get("/", response_model= list[AssetResponseModel]) 
@@ -92,7 +116,17 @@ def active_asset(id:int, user:User = Depends(admin_required), db:Session = Depen
          raise HTTPException(status_code=404, detail="Asset not found, check id")
     except AssetAlreadyActive:
          raise HTTPException(status_code= 401, detail="This Asset is already active")
-     
+    
+    audit_repo = SQLAlchemyAuditLogRepository(db)
+    log_audit = CreateAuditLogCase(audit_repo)
+    log_audit.execute(AuditLogEntity(
+        entity_type="asset",
+        action="ACTIVATE",
+        entity_id=asset.id,
+        user_id=user.id,
+        details=f"Asset {asset.asset_code} activated by {user.username}"
+    ))
+
     return asset  
 
 
@@ -110,7 +144,17 @@ def inactive_asset(id:int, user:User = Depends(admin_required), db:Session = Dep
          raise HTTPException(status_code= 401, detail="This Asset is already inactive")
     except ValueError:
          raise HTTPException(status_code=400, detail="Stock not avaible") 
-     
+    
+    audit_repo = SQLAlchemyAuditLogRepository(db)
+    log_audit = CreateAuditLogCase(audit_repo)
+    log_audit.execute(AuditLogEntity(
+        entity_type="asset",
+        action="DEACTIVATE",
+        entity_id=asset.id,
+        user_id=user.id,
+        details=f"Asset {asset.asset_code} deactivated by {user.username}"
+    ))
+
     return asset  
 
 @router.patch("/{asset_id}/assign", response_model=AssetResponseModel)
@@ -127,6 +171,17 @@ def assign_asset(asset_id:int,user_id:int,user:User = Depends(admin_required),db
             raise HTTPException(status_code=404, detail="User not found, check user id") 
     except AssetAlreadyAssigned:
             raise HTTPException(status_code=400, detail="This asset is already assigned")
+    
+    audit_repo = SQLAlchemyAuditLogRepository(db)
+    log_audit = CreateAuditLogCase(audit_repo)
+    log_audit.execute(AuditLogEntity(
+        entity_type="asset",
+        action="ASSIGN",
+        entity_id=asset.id,
+        user_id=user.id,
+        details=f"Asset {asset.asset_code} assigned to user {user_id} by {user.username}"
+    ))
+
     return asset   
 
 
@@ -143,5 +198,15 @@ def return_asset(asset_id:int,user:User = Depends(admin_required),db:Session = D
             raise HTTPException(status_code=404, detail="Asset not found, check asset id")
     except AssetNotAssigned:
             raise HTTPException(status_code=400, detail="This asset is not assigned")
+    
+    audit_repo = SQLAlchemyAuditLogRepository(db)
+    log_audit = CreateAuditLogCase(audit_repo)
+    log_audit.execute(AuditLogEntity(
+        entity_type="asset",
+        action="RETURN",
+        entity_id=asset.id,
+        user_id=user.id,
+        details=f"Asset {asset.asset_code} returned by {user.username}"
+    ))
+
     return asset    
-             
